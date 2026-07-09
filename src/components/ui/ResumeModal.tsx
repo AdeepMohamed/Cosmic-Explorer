@@ -93,7 +93,7 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-              style={{ textAlign: "center", fontSize: 52, marginBottom: 8, lineHeight: 1 }}
+              style={{ textAlign: "center", fontSize: 76, marginBottom: 12, lineHeight: 1 }}
             >
               🚀
             </motion.div>

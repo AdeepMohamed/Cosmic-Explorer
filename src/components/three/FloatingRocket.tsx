@@ -334,28 +334,31 @@ export default function FloatingRocket({ onCatch }: FloatingRocketProps) {
     <group ref={groupRef}>
       {/* Invisible larger hit area for easier clicking */}
       <mesh onClick={handleClick} onPointerEnter={handleEnter} onPointerLeave={handleLeave}>
-        <sphereGeometry args={[1.8, 8, 8]} />
+        <sphereGeometry args={[2.8, 8, 8]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
 
-      {/* Visible rocket */}
-      <RocketMesh hovered={hovered} />
+      {/* Scaled-up Rocket Group */}
+      <group scale={[1.8, 1.8, 1.8]}>
+        {/* Visible rocket */}
+        <RocketMesh hovered={hovered} />
 
-      {/* Outer aura glow */}
-      <mesh>
-        <sphereGeometry args={[1.4, 10, 10]} />
-        <meshBasicMaterial
-          color={hovered ? "#ff8800" : "#0066cc"}
-          transparent
-          opacity={hovered ? 0.14 : 0.045}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          side={THREE.BackSide}
-        />
-      </mesh>
+        {/* Outer aura glow */}
+        <mesh>
+          <sphereGeometry args={[1.4, 10, 10]} />
+          <meshBasicMaterial
+            color={hovered ? "#ff8800" : "#0066cc"}
+            transparent
+            opacity={hovered ? 0.14 : 0.045}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+            side={THREE.BackSide}
+          />
+        </mesh>
+      </group>
 
       {/* Billboard label */}
-      <Billboard position={[0, 2.8, 0]}>
+      <Billboard position={[0, 3.8, 0]}>
         <Text
           fontSize={hovered ? 0.62 : 0.52}
           color={hovered ? "#ffee44" : "#06b6d4"}
