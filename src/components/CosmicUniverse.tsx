@@ -1,9 +1,9 @@
 "use client";
 
-import { Suspense, useRef, useState, useCallback } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState, useCallback, type ComponentRef } from "react";
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
-import { OrbitControls } from "@react-three/drei";
+import { OrbitControls, PerformanceMonitor } from "@react-three/drei";
 import { motion, AnimatePresence } from "framer-motion";
 import GalaxyStarfield from "./three/GalaxyStarfield";
 import AdvancedSun from "./three/AdvancedSun";
@@ -20,6 +20,7 @@ import ImmersiveOverlay from "./ui/ImmersiveOverlay";
 import ResumeModal from "./ui/ResumeModal";
 import { PLANETS } from "@/data/planets";
 import type { PlanetData } from "@/data/planets";
+import { detectInitialQualityTier, getQualitySettings, type QualityTier } from "@/utils/deviceTier";
 
 // Per-planet atmosphere and color configuration
 const PLANET_CONFIG: Record<string, {
@@ -42,7 +43,23 @@ export default function CosmicUniverse() {
   const [isFlying, setIsFlying]           = useState(false);
   const [showContent, setShowContent]     = useState(false);
   const [showResumeModal, setShowResumeModal] = useState(false);
-  const orbitRef    = useRef<any>(null);
+  const [isTabHidden, setIsTabHidden] = useState(false);
+
+  // Initial tier drives static geometry/texture budgets (never re-bakes mid-session)
+  const initialTier = useMemo<QualityTier>(() => detectInitialQualityTier(), []);
+  const initialSettings = useMemo(() => getQualitySettings(initialTier), [initialTier]);
+
+  // Live tier steps down/up dynamically if PerformanceMonitor detects FPS drops
+  const [liveTier, setLiveTier] = useState<QualityTier>(initialTier);
+  const liveSettings = useMemo(() => getQualitySettings(liveTier), [liveTier]);
+
+  useEffect(() => {
+    const onVisChange = () => setIsTabHidden(document.hidden);
+    document.addEventListener("visibilitychange", onVisChange);
+    return () => document.removeEventListener("visibilitychange", onVisChange);
+  }, []);
+
+  const orbitRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const planetPositions = useRef<Map<string, THREE.Vector3>>(new Map());
 
   const handlePlanetClick = useCallback((planet: PlanetData) => {
@@ -58,27 +75,64 @@ export default function CosmicUniverse() {
     if (orbitRef.current) orbitRef.current.enabled = true;
   }, []);
 
+  const handleRocketCatch = useCallback(() => setShowResumeModal(true), []);
+  const handleCloseResume = useCallback(() => setShowResumeModal(false), []);
+  const handleDismissWelcome = useCallback(() => setShowWelcome(false), []);
+  const handleArrived = useCallback(() => setShowContent(true), []);
+  const handleDeparted = useCallback(() => {
+    if (orbitRef.current) orbitRef.current.enabled = true;
+  }, []);
+  const handleDecline = useCallback(() => {
+    setLiveTier((prev) => (prev === "high" ? "medium" : "low"));
+  }, []);
+  const handleIncline = useCallback(() => {
+    setLiveTier((prev) => {
+      if (prev === "low" && initialTier !== "low") return "medium";
+      if (prev === "medium" && initialTier === "high") return "high";
+      return prev;
+    });
+  }, [initialTier]);
+
+  // Pause WebGL render loop while a full-screen modal covers the scene or tab is backgrounded
+  const isModalOpen = (showContent && Boolean(activePlanet)) || showResumeModal;
+
   return (
     <div style={{ width: "100vw", height: "100vh", position: "relative", background: "#000008" }}>
       {/* ── 3D Canvas ─────────────────────────────────────────────────────── */}
       <Canvas
         id="cosmic-canvas"
+        dpr={liveSettings.dpr}
+        frameloop={isModalOpen || isTabHidden ? "never" : "always"}
         camera={{ position: [0, 28, 85], fov: 55, near: 0.1, far: 6000 }}
         gl={{
-          antialias: true,
+          antialias: initialTier !== "low",
           alpha: false,
           powerPreference: "high-performance",
+          stencil: false,
           toneMapping: THREE.ACESFilmicToneMapping,
-          toneMappingExposure: 0.85,  // reduced from 1.2 to prevent over-bright
+          toneMappingExposure: 1.0,
         }}
         style={{ background: "#000008" }}
       >
+        <PerformanceMonitor
+          ms={400}
+          iterations={4}
+          bounds={(refreshrate) => (refreshrate > 90 ? [45, 85] : [42, 55])}
+          onDecline={handleDecline}
+          onIncline={handleIncline}
+        />
+
         <Suspense fallback={null}>
-          {/* Global ambient — very dim space lighting */}
-          <ambientLight intensity={0.03} color="#0a1030" />
+          {/* Global ambient + subtle starlight fill for asteroid belt & rocket */}
+          <ambientLight intensity={0.14} color="#1e2a5a" />
+          <hemisphereLight args={["#2b3d7a", "#120c20", 0.28]} />
 
           {/* Galaxy background — spiral Milky Way */}
-          <GalaxyStarfield />
+          <GalaxyStarfield
+            starCount={initialSettings.starCount}
+            textureWidth={initialSettings.textureWidth}
+            textureHeight={initialSettings.textureHeight}
+          />
 
           {/* Central star */}
           <AdvancedSun />
@@ -89,9 +143,9 @@ export default function CosmicUniverse() {
           ))}
 
           {/* Asteroid belt between orbit 3 and 4 */}
-          <AsteroidBelt />
+          <AsteroidBelt count={initialSettings.asteroidCount} />
 
-          {/* Planets with PBR shaders */}
+          {/* Planets with procedural shaders */}
           {PLANETS.map(p => {
             const cfg = PLANET_CONFIG[p.id];
             return (
@@ -105,26 +159,34 @@ export default function CosmicUniverse() {
                 color2={cfg.c2}
                 color3={cfg.c3}
                 color4={cfg.c4}
-                onClick={() => handlePlanetClick(p)}
+                onClick={handlePlanetClick}
                 isActive={activePlanet?.id === p.id}
                 planetPositions={planetPositions}
+                planetSegments={initialSettings.planetSegments}
+                atmoSegments={initialSettings.atmoSegments}
+                textureWidth={initialSettings.textureWidth}
+                textureHeight={initialSettings.textureHeight}
               />
             );
           })}
 
-          {/* Cinematic post-processing */}
-          <PostProcessing />
+          {/* Cinematic post-processing (auto-scales per device & live FPS) */}
+          <PostProcessing
+            enabled={liveSettings.bloomEnabled}
+            multisampling={liveSettings.multisampling}
+            levels={liveSettings.bloomLevels}
+            resolutionScale={liveSettings.bloomResolutionScale}
+          />
 
           {/* Roaming rocket — catch it for the resume! */}
-          <FloatingRocket onCatch={() => setShowResumeModal(true)} />
+          <FloatingRocket onCatch={handleRocketCatch} />
 
           {/* GSAP camera fly-to rig */}
           <CameraRig
             activePlanet={activePlanet}
             planetPositions={planetPositions}
-            onArrived={() => setShowContent(true)}
-            onDeparted={() => { if (orbitRef.current) orbitRef.current.enabled = true; }}
-            isFlying={isFlying}
+            onArrived={handleArrived}
+            onDeparted={handleDeparted}
             setIsFlying={setIsFlying}
           />
 
@@ -145,12 +207,24 @@ export default function CosmicUniverse() {
         </Suspense>
       </Canvas>
 
+      {/* Zero-cost CSS vignette (replaces WebGL Vignette pass) */}
+      <div
+        aria-hidden="true"
+        style={{
+          position: "fixed",
+          inset: 0,
+          pointerEvents: "none",
+          zIndex: 5,
+          background: "radial-gradient(ellipse at center, transparent 58%, rgba(0, 0, 8, 0.55) 100%)",
+        }}
+      />
+
       {/* ── 2D UI Layer — always pointer-events:none until needed ─────────── */}
       <div style={{ position: "fixed", inset: 0, pointerEvents: "none", zIndex: 10 }}>
         {/* Welcome banner */}
         <AnimatePresence mode="wait">
           {showWelcome && !activePlanet && (
-            <WelcomeBanner key="welcome" onDismiss={() => setShowWelcome(false)} />
+            <WelcomeBanner key="welcome" onDismiss={handleDismissWelcome} />
           )}
         </AnimatePresence>
 
@@ -199,7 +273,7 @@ export default function CosmicUniverse() {
                 pointerEvents: "none",
                 whiteSpace: "nowrap",
               }}
-            className="warp-indicator"
+              className="warp-indicator"
             >
               ◈ ENGAGING WARP DRIVE ◈
             </motion.div>
@@ -221,7 +295,7 @@ export default function CosmicUniverse() {
       {/* ── Resume download modal (triggered by catching the rocket) ─── */}
       <ResumeModal
         isOpen={showResumeModal}
-        onClose={() => setShowResumeModal(false)}
+        onClose={handleCloseResume}
       />
     </div>
   );

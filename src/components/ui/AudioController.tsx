@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { memo, useState } from "react";
+import { motion } from "framer-motion";
 
-export default function AudioController() {
+export default memo(function AudioController() {
   const [playing, setPlaying] = useState(false);
 
   const toggle = () => {
@@ -27,7 +27,7 @@ export default function AudioController() {
         width: 44,
         height: 44,
         borderRadius: "50%",
-        background: "rgba(6,18,50,0.7)",
+        background: "rgba(6,18,50,0.82)",
         border: `1px solid ${playing ? "rgba(6,182,212,0.6)" : "rgba(6,182,212,0.2)"}`,
         color: playing ? "#06b6d4" : "rgba(6,182,212,0.4)",
         fontSize: 18,
@@ -35,9 +35,8 @@ export default function AudioController() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        backdropFilter: "blur(10px)",
         boxShadow: playing ? "0 0 20px rgba(6,182,212,0.3)" : "none",
-        transition: "all 0.3s ease",
+        transition: "border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease",
         pointerEvents: "all",
         zIndex: 30,
       }}
@@ -46,4 +45,4 @@ export default function AudioController() {
       {playing ? "🔊" : "🔇"}
     </motion.button>
   );
-}
+});

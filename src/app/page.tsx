@@ -14,9 +14,9 @@ export default function Home() {
   const [phase, setPhase] = useState<"loading" | "fading" | "ready">("loading");
 
   useEffect(() => {
-    // Let the canvas silently pre-load in background; show loading screen for ~3.5s
-    const fadeTimer = setTimeout(() => setPhase("fading"), 3400);
-    const readyTimer = setTimeout(() => setPhase("ready"), 4200);
+    // Allow warp-jump intro (~2.1s) while 3D scene bakes textures in background
+    const fadeTimer = setTimeout(() => setPhase("fading"), 2150);
+    const readyTimer = setTimeout(() => setPhase("ready"), 2950);
     return () => { clearTimeout(fadeTimer); clearTimeout(readyTimer); };
   }, []);
 

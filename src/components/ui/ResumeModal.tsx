@@ -41,8 +41,7 @@ export default function ResumeModal({ isOpen, onClose }: ResumeModalProps) {
             alignItems: "center",
             justifyContent: "center",
             pointerEvents: "all",
-            background: "rgba(0,0,8,0.82)",
-            backdropFilter: "blur(10px)",
+            background: "rgba(1, 3, 12, 0.90)",
           }}
         >
           {/* ── Modal card ───────────────────────────────────────────────── */}

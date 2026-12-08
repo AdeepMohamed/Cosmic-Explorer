@@ -1,7 +1,7 @@
 "use client";
 
+import { memo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { PLANETS } from "@/data/planets";
 import type { PlanetData } from "@/data/planets";
 
 interface CosmicUIProps {
@@ -10,7 +10,7 @@ interface CosmicUIProps {
   onSelectPlanet: (planet: PlanetData) => void;
 }
 
-export default function CosmicUI({ planets, activePlanet, onSelectPlanet }: CosmicUIProps) {
+export default memo(function CosmicUI({ planets, activePlanet, onSelectPlanet }: CosmicUIProps) {
   return (
     <>
       {/* Top HUD */}
@@ -88,9 +88,10 @@ export default function CosmicUI({ planets, activePlanet, onSelectPlanet }: Cosm
           style={{
             fontFamily: "Orbitron, monospace",
             fontSize: 9,
-            color: "rgba(6,182,212,0.5)",
+            color: "rgba(6,182,212,0.55)",
             textAlign: "right",
             lineHeight: 1.8,
+            marginRight: 60,
           }}
         >
           <div>LAT: 23.4°N  LON: 180.0°W</div>
@@ -132,16 +133,15 @@ export default function CosmicUI({ planets, activePlanet, onSelectPlanet }: Cosm
               gap: 10,
               padding: "8px 14px",
               background: activePlanet?.id === planet.id
-                ? `rgba(6,18,50,0.9)`
-                : "rgba(6,18,50,0.5)",
-              border: `1px solid ${activePlanet?.id === planet.id ? planet.glowColor : "rgba(6,182,212,0.15)"}`,
+                ? "rgba(6,18,50,0.92)"
+                : "rgba(6,18,50,0.72)",
+              border: `1px solid ${activePlanet?.id === planet.id ? planet.glowColor : "rgba(6,182,212,0.18)"}`,
               borderRadius: 10,
               cursor: "pointer",
-              transition: "all 0.3s ease",
+              transition: "border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease",
               boxShadow: activePlanet?.id === planet.id
                 ? `0 0 20px ${planet.glowColor}40`
                 : "none",
-              backdropFilter: "blur(10px)",
             }}
             whileHover={{ x: 4, scale: 1.02 }}
           >
@@ -227,4 +227,4 @@ export default function CosmicUI({ planets, activePlanet, onSelectPlanet }: Cosm
       </AnimatePresence>
     </>
   );
-}
+});

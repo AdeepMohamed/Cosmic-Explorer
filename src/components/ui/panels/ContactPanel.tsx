@@ -78,7 +78,7 @@ export default function ContactPanel({ planet }: { planet: PlanetData }) {
               textDecoration: "none",
               cursor: "pointer",
               borderColor: `${link.color}20`,
-              transition: "all 0.3s ease",
+              transition: "border-color 0.2s ease",
             }}
             whileHover={{ y: -3, boxShadow: `0 8px 25px ${link.color}20` }}
           >

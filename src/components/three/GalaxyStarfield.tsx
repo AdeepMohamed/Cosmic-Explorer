@@ -1,34 +1,75 @@
 "use client";
 
-import { useRef, useMemo } from "react";
-import { useFrame } from "@react-three/fiber";
+import { memo, useEffect, useMemo, useRef } from "react";
+import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { galaxyVertexShader, galaxyFragmentShader } from "@/shaders/galaxy";
+import {
+  galaxyVertexShader,
+  galaxyFragmentShader,
+  nebulaBakeVertexShader,
+  nebulaBakeFragmentShader,
+  nebulaDomeVertexShader,
+  nebulaDomeFragmentShader,
+} from "@/shaders/galaxy";
+import { bakeShaderToRenderTarget, scheduleGpuBake } from "@/utils/gpuTextureBaker";
 
-export default function GalaxyStarfield() {
+function createRng(seed: number) {
+  let s = seed | 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+let fallbackNebulaTex: THREE.DataTexture | null = null;
+function getFallbackNebula(): THREE.DataTexture {
+  if (!fallbackNebulaTex) {
+    fallbackNebulaTex = new THREE.DataTexture(new Uint8Array([1, 2, 8, 255]), 1, 1, THREE.RGBAFormat);
+    fallbackNebulaTex.needsUpdate = true;
+  }
+  return fallbackNebulaTex;
+}
+
+interface GalaxyStarfieldProps {
+  starCount?: number;
+  textureWidth?: number;
+  textureHeight?: number;
+}
+
+function GalaxyStarfield({
+  starCount = 55000,
+  textureWidth = 2048,
+  textureHeight = 1024,
+}: GalaxyStarfieldProps) {
+  const { gl } = useThree();
   const matRef = useRef<THREE.ShaderMaterial>(null);
+  const nebulaMatRef = useRef<THREE.ShaderMaterial>(null);
 
-  const { geometry, material } = useMemo(() => {
-    const STAR_COUNT = 70000;
+  const { geometry, starUniforms, nebulaUniforms } = useMemo(() => {
+    const rand = createRng(42079);
+    const STAR_COUNT = starCount;
     const positions = new Float32Array(STAR_COUNT * 3);
     const aColor    = new Float32Array(STAR_COUNT * 3);
     const aSize     = new Float32Array(STAR_COUNT);
     const aTwinkle  = new Float32Array(STAR_COUNT);
 
-    // Spectral star color palette
+    // Spectral star color palette (O, B, A, F, G, K, M)
     const spectralColors = [
-      [0.68, 0.78, 1.0],  // O — blue-white
-      [0.80, 0.88, 1.0],  // B — blue-white
-      [1.0,  1.0,  1.0],  // A — white
-      [1.0,  0.98, 0.90], // F — pale yellow
-      [1.0,  0.92, 0.60], // G — yellow (sun-like)
-      [1.0,  0.72, 0.38], // K — orange
-      [1.0,  0.48, 0.28], // M — red
+      [0.64, 0.78, 1.00], // O — blue supergiant
+      [0.78, 0.88, 1.00], // B — blue-white
+      [1.00, 1.00, 1.00], // A — pure white
+      [1.00, 0.97, 0.88], // F — pale yellow-white
+      [1.00, 0.90, 0.58], // G — solar yellow
+      [1.00, 0.70, 0.36], // K — warm orange
+      [1.00, 0.45, 0.25], // M — red dwarf/giant
     ];
-    const weights = [0.01, 0.07, 0.13, 0.18, 0.35, 0.18, 0.08];
+    const weights = [0.02, 0.08, 0.14, 0.18, 0.32, 0.18, 0.08];
 
     function pickColor(): number[] {
-      const r = Math.random(); let sum = 0;
+      const r = rand();
+      let sum = 0;
       for (let i = 0; i < weights.length; i++) {
         sum += weights[i];
         if (r < sum) return spectralColors[i];
@@ -37,35 +78,35 @@ export default function GalaxyStarfield() {
     }
 
     for (let i = 0; i < STAR_COUNT; i++) {
-      const bucket = Math.random();
+      const bucket = rand();
       let x = 0, y = 0, z = 0;
 
-      if (bucket < 0.10) {
-        // Galactic core — dense ellipsoid
-        const r = Math.pow(Math.random(), 1.5) * 100;
-        const th = Math.random() * Math.PI * 2;
-        const ph = Math.acos(2 * Math.random() - 1);
+      if (bucket < 0.12) {
+        // Galactic core — dense luminous ellipsoid
+        const r = Math.pow(rand(), 1.5) * 115;
+        const th = rand() * Math.PI * 2;
+        const ph = Math.acos(2 * rand() - 1);
         x = r * Math.sin(ph) * Math.cos(th);
-        y = r * Math.sin(ph) * Math.sin(th) * 0.15;
+        y = r * Math.sin(ph) * Math.sin(th) * 0.16;
         z = r * Math.cos(ph) - 380;
-      } else if (bucket < 0.72) {
-        // Spiral arms — 4 arms with logarithmic spiral
-        const arm = Math.floor(Math.random() * 4);
-        const t   = Math.pow(Math.random(), 0.55) * 5.8;
+      } else if (bucket < 0.74) {
+        // 4 logarithmic spiral arms
+        const arm = Math.floor(rand() * 4);
+        const t   = Math.pow(rand(), 0.55) * 5.8;
         const ang = t * 1.05 + arm * Math.PI * 0.5;
-        const rad = t * 55 + Math.random() * 25;
-        const spread = (1 - t / 5.8) * 16 + 3;
-        x = Math.cos(ang) * rad + (Math.random() - 0.5) * spread;
-        y = (Math.random() - 0.5) * spread * 0.18;
-        z = Math.sin(ang) * rad - 380 + (Math.random() - 0.5) * spread;
+        const rad = t * 56 + rand() * 26;
+        const spread = (1 - t / 5.8) * 18 + 3;
+        x = Math.cos(ang) * rad + (rand() - 0.5) * spread;
+        y = (rand() - 0.5) * spread * 0.2;
+        z = Math.sin(ang) * rad - 380 + (rand() - 0.5) * spread;
       } else {
-        // Halo / sparse background field
-        const r   = 180 + Math.random() * 550;
-        const th  = Math.random() * Math.PI * 2;
-        const ph  = Math.acos(2 * Math.random() - 1);
+        // Deep-sky 360-degree halo field
+        const r  = 240 + rand() * 1100;
+        const th = rand() * Math.PI * 2;
+        const ph = Math.acos(2 * rand() - 1);
         x = r * Math.sin(ph) * Math.cos(th);
-        y = r * Math.sin(ph) * Math.sin(th) * 0.22;
-        z = r * Math.cos(ph) - 380;
+        y = r * Math.sin(ph) * Math.sin(th) * 0.45;
+        z = r * Math.cos(ph) - 200;
       }
 
       positions[i * 3]     = x;
@@ -79,8 +120,10 @@ export default function GalaxyStarfield() {
       aColor[i * 3 + 1] = Math.min(1, col[1] + brighten * 0.7);
       aColor[i * 3 + 2] = Math.min(1, col[2] + brighten * 0.3);
 
-      aSize[i]    = 0.3 + Math.random() * 1.5;
-      aTwinkle[i] = Math.random();
+      // Top ~1.5% stars get larger size to trigger optical diffraction spikes
+      const isHero = rand() > 0.985;
+      aSize[i]    = isHero ? 1.72 + rand() * 0.45 : 0.35 + rand() * 1.28;
+      aTwinkle[i] = rand();
     }
 
     const geo = new THREE.BufferGeometry();
@@ -89,25 +132,77 @@ export default function GalaxyStarfield() {
     geo.setAttribute("aSize",    new THREE.BufferAttribute(aSize,     1));
     geo.setAttribute("aTwinkle", new THREE.BufferAttribute(aTwinkle,  1));
 
-    const mat = new THREE.ShaderMaterial({
-      vertexShader:   galaxyVertexShader,
-      fragmentShader: galaxyFragmentShader,
-      uniforms: {
-        time:       { value: 0 },
-        pixelRatio: { value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1 },
-      },
-      transparent: true,
-      depthWrite:  false,
-      blending:    THREE.AdditiveBlending,
+    const sUniforms = {
+      time:       { value: 0 },
+      pixelRatio: { value: typeof window !== "undefined" ? Math.min(window.devicePixelRatio, 2) : 1 },
+    };
+
+    const nUniforms = {
+      uNebulaMap: { value: getFallbackNebula() as THREE.Texture },
+    };
+
+    return { geometry: geo, starUniforms: sUniforms, nebulaUniforms: nUniforms };
+  }, [starCount]);
+
+  // Bake deep-space Milky Way nebula dome via staggered GPU queue
+  useEffect(() => {
+    let nebulaRT: THREE.WebGLRenderTarget | null = null;
+
+    const cancelBake = scheduleGpuBake(() => {
+      nebulaRT = bakeShaderToRenderTarget(gl, {
+        vertexShader: nebulaBakeVertexShader,
+        fragmentShader: nebulaBakeFragmentShader,
+        uniforms: {},
+        width: textureWidth,
+        height: textureHeight,
+      });
+
+      if (nebulaMatRef.current) {
+        nebulaMatRef.current.uniforms.uNebulaMap.value = nebulaRT.texture;
+      }
     });
 
-    return { geometry: geo, material: mat };
-  }, []);
+    return () => {
+      cancelBake();
+      nebulaRT?.dispose();
+    };
+  }, [gl, textureWidth, textureHeight]);
 
-  // Animate time uniform for twinkling
   useFrame((state) => {
-    material.uniforms.time.value = state.clock.elapsedTime;
+    if (matRef.current) {
+      matRef.current.uniforms.time.value = state.clock.elapsedTime;
+    }
   });
 
-  return <points geometry={geometry} material={material} />;
+  return (
+    <group>
+      {/* Pre-baked 2K Milky Way Nebula & Dust-Lane Sky Dome */}
+      <mesh frustumCulled={false}>
+        <sphereGeometry args={[2800, 32, 32]} />
+        <shaderMaterial
+          ref={nebulaMatRef}
+          vertexShader={nebulaDomeVertexShader}
+          fragmentShader={nebulaDomeFragmentShader}
+          uniforms={nebulaUniforms}
+          side={THREE.BackSide}
+          depthWrite={false}
+        />
+      </mesh>
+
+      {/* 55,000 Spectral Stars with 4-point Diffraction Spikes */}
+      <points geometry={geometry} frustumCulled={false}>
+        <shaderMaterial
+          ref={matRef}
+          vertexShader={galaxyVertexShader}
+          fragmentShader={galaxyFragmentShader}
+          uniforms={starUniforms}
+          transparent
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+        />
+      </points>
+    </group>
+  );
 }
+
+export default memo(GalaxyStarfield);

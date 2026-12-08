@@ -1,24 +1,36 @@
 "use client";
 
-import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
-import { BlendFunction } from "postprocessing";
+import { memo } from "react";
+import { EffectComposer, Bloom } from "@react-three/postprocessing";
 
-export default function PostProcessing() {
+interface PostProcessingProps {
+  enabled?: boolean;
+  multisampling?: number;
+  levels?: number;
+  resolutionScale?: number;
+}
+
+function PostProcessing({
+  enabled = true,
+  multisampling = 4,
+  levels = 5,
+  resolutionScale = 0.75,
+}: PostProcessingProps) {
+  if (!enabled) return null;
+
   return (
-    <EffectComposer multisampling={0}>
+    <EffectComposer multisampling={multisampling} enableNormalPass={false}>
       <Bloom
-        intensity={0.3}
-        luminanceThreshold={0.42}
+        intensity={0.42}
+        luminanceThreshold={0.72}
         luminanceSmoothing={0.85}
         mipmapBlur
-        radius={0.32}
-      />
-      <Vignette
-        eskil={false}
-        offset={0.32}
-        darkness={0.48}
-        blendFunction={BlendFunction.NORMAL}
+        levels={levels}
+        resolutionScale={resolutionScale}
+        radius={0.45}
       />
     </EffectComposer>
   );
 }
+
+export default memo(PostProcessing);

@@ -72,7 +72,7 @@ export default function AboutPanel({ planet }: { planet: PlanetData }) {
       }}>
         {[
           { label: "Projects", value: "5", icon: "🚀" },
-          { label: "CGPA", value: "7.8", icon: "📈" },
+          { label: "CGPA", value: "8.4", icon: "📈" },
           { label: "Internships", value: "3", icon: "💼" },
           { label: "Year", value: "3rd Yr", icon: "🎓" },
         ].map((stat) => (
@@ -104,7 +104,7 @@ export default function AboutPanel({ planet }: { planet: PlanetData }) {
                   Karpagam Academy of Higher Education
                 </div>
                 <div style={{ fontFamily: "Rajdhani, sans-serif", fontSize: 11, color: "rgba(255,255,255,0.4)", letterSpacing: "0.1em" }}>
-                  2024 – 2028  •  CGPA: 7.8
+                  2024 – 2028  •  CGPA: 8.4
                 </div>
               </div>
             </div>

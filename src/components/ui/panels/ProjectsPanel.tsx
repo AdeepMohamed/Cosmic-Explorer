@@ -124,7 +124,7 @@ export default function ProjectsPanel({ planet }: { planet: PlanetData }) {
                   padding: "16px 18px",
                   cursor: "pointer",
                   borderColor: `${project.color}20`,
-                  transition: "all 0.3s ease",
+                  transition: "border-color 0.2s ease",
                   position: "relative",
                   overflow: "hidden",
                 }}

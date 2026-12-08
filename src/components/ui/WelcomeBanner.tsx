@@ -27,34 +27,40 @@ export default function WelcomeBanner({ onDismiss }: WelcomeBannerProps) {
       }}
     >
       <div style={{
+        position: "relative",
         textAlign: "center",
-        maxWidth: 600,
+        maxWidth: 620,
         width: "100%",
         flexShrink: 0,
+        padding: "40px 32px 36px",
+        borderRadius: 24,
+        background: "radial-gradient(ellipse at 50% 40%, rgba(4, 10, 32, 0.84) 0%, rgba(2, 5, 18, 0.78) 100%)",
+        border: "1px solid rgba(6, 182, 212, 0.25)",
+        boxShadow: "0 0 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(6, 182, 212, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
       }}>
       {/* Outer ring decoration */}
       <div style={{
-        width: 120,
-        height: 120,
+        width: 108,
+        height: 108,
         borderRadius: "50%",
-        border: "2px solid rgba(6,182,212,0.4)",
-        margin: "0 auto 30px",
+        border: "2px solid rgba(6,182,212,0.45)",
+        margin: "0 auto 24px",
         position: "relative",
         animation: "spin-slow 10s linear infinite",
       }}>
         <div style={{
           position: "absolute",
-          inset: 12,
+          inset: 10,
           borderRadius: "50%",
-          border: "1px solid rgba(168,85,247,0.4)",
+          border: "1px solid rgba(168,85,247,0.45)",
           animation: "spin-slow 6s linear infinite reverse",
         }} />
         <div style={{
           position: "absolute",
-          inset: 30,
+          inset: 24,
           borderRadius: "50%",
-          background: "radial-gradient(circle, rgba(6,182,212,0.6) 0%, rgba(107,33,168,0.4) 100%)",
-          boxShadow: "0 0 40px rgba(6,182,212,0.5)",
+          background: "radial-gradient(circle, rgba(6,182,212,0.7) 0%, rgba(107,33,168,0.5) 100%)",
+          boxShadow: "0 0 36px rgba(6,182,212,0.5)",
           animation: "pulse-glow 2s ease-in-out infinite, spin-slow 10s linear infinite reverse",
           display: "flex",
           alignItems: "center",
@@ -91,13 +97,13 @@ export default function WelcomeBanner({ onDismiss }: WelcomeBannerProps) {
         style={{
           fontFamily: "Space Grotesk, sans-serif",
           fontSize: "clamp(13px, 2vw, 16px)",
-          color: "rgba(255,255,255,0.7)",
+          color: "rgba(255,255,255,0.88)",
           marginBottom: 8,
           lineHeight: 1.6,
         }}
       >
         Begin your journey through{" "}
-        <span style={{ color: "#06b6d4", fontWeight: 600 }}>Adeep&apos;s Universe</span>.
+        <span style={{ color: "#22d3ee", fontWeight: 600 }}>Adeep&apos;s Universe</span>.
       </motion.p>
 
       <motion.p
@@ -107,9 +113,10 @@ export default function WelcomeBanner({ onDismiss }: WelcomeBannerProps) {
         style={{
           fontFamily: "Rajdhani, sans-serif",
           fontSize: 13,
-          color: "rgba(6,182,212,0.6)",
-          letterSpacing: "0.15em",
-          marginBottom: 36,
+          fontWeight: 600,
+          color: "rgba(103,232,249,0.85)",
+          letterSpacing: "0.16em",
+          marginBottom: 32,
         }}
       >
         AI & DATA SCIENCE ENGINEER  •  FULL STACK DEVELOPER  •  AI INNOVATOR
@@ -137,8 +144,7 @@ export default function WelcomeBanner({ onDismiss }: WelcomeBannerProps) {
             letterSpacing: "0.25em",
             cursor: "pointer",
             boxShadow: "0 0 30px rgba(6,182,212,0.2)",
-            backdropFilter: "blur(10px)",
-            transition: "all 0.3s ease",
+            transition: "border-color 0.2s ease, box-shadow 0.2s ease",
           }}
         >
           ENTER UNIVERSE →

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { memo, useRef, useEffect } from "react";
 import { useThree, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import gsap from "gsap";
@@ -11,25 +11,28 @@ interface CameraRigProps {
   planetPositions: React.MutableRefObject<Map<string, THREE.Vector3>>;
   onArrived: () => void;
   onDeparted: () => void;
-  isFlying: boolean;
   setIsFlying: (v: boolean) => void;
 }
 
 const HOME_POS    = new THREE.Vector3(0, 28, 85);
 const HOME_TARGET = new THREE.Vector3(0, 0, 0);
 
-export default function CameraRig({
+function CameraRig({
   activePlanet,
   planetPositions,
   onArrived,
   onDeparted,
-  isFlying,
   setIsFlying,
 }: CameraRigProps) {
   const { camera } = useThree();
   const lookTarget  = useRef(new THREE.Vector3(0, 0, 0));
   const isAnimating = useRef(false);
   const prevPlanet  = useRef<string | null>(null);
+
+  const callbacksRef = useRef({ onArrived, onDeparted, setIsFlying });
+  useEffect(() => {
+    callbacksRef.current = { onArrived, onDeparted, setIsFlying };
+  }, [onArrived, onDeparted, setIsFlying]);
 
   useEffect(() => {
     if (activePlanet && activePlanet.id !== prevPlanet.current) {
@@ -46,9 +49,8 @@ export default function CameraRig({
       );
 
       isAnimating.current = true;
-      setIsFlying(true);
+      callbacksRef.current.setIsFlying(true);
 
-      // Kill any running tweens on these objects
       gsap.killTweensOf(camera.position);
       gsap.killTweensOf(lookTarget.current);
 
@@ -56,12 +58,12 @@ export default function CameraRig({
         x: targetCamPos.x,
         y: targetCamPos.y,
         z: targetCamPos.z,
-        duration: 1.8,
+        duration: 1.6,
         ease: "power3.inOut",
         onComplete: () => {
           isAnimating.current = false;
-          setIsFlying(false);
-          onArrived();
+          callbacksRef.current.setIsFlying(false);
+          callbacksRef.current.onArrived();
         },
       });
 
@@ -69,14 +71,14 @@ export default function CameraRig({
         x: planetPos.x,
         y: planetPos.y,
         z: planetPos.z,
-        duration: 1.8,
+        duration: 1.6,
         ease: "power3.inOut",
       });
 
     } else if (!activePlanet && prevPlanet.current !== null) {
       prevPlanet.current = null;
       isAnimating.current = true;
-      setIsFlying(true);
+      callbacksRef.current.setIsFlying(true);
 
       gsap.killTweensOf(camera.position);
       gsap.killTweensOf(lookTarget.current);
@@ -85,23 +87,23 @@ export default function CameraRig({
         x: HOME_POS.x,
         y: HOME_POS.y,
         z: HOME_POS.z,
-        duration: 1.6,
+        duration: 1.4,
         ease: "power2.inOut",
         onComplete: () => {
           isAnimating.current = false;
-          setIsFlying(false);
-          onDeparted();
+          callbacksRef.current.setIsFlying(false);
+          callbacksRef.current.onDeparted();
         },
       });
       gsap.to(lookTarget.current, {
         x: HOME_TARGET.x,
         y: HOME_TARGET.y,
         z: HOME_TARGET.z,
-        duration: 1.6,
+        duration: 1.4,
         ease: "power2.inOut",
       });
     }
-  }, [activePlanet]);
+  }, [activePlanet, camera, planetPositions]);
 
   useFrame(() => {
     if (isAnimating.current) {
@@ -111,3 +113,5 @@ export default function CameraRig({
 
   return null;
 }
+
+export default memo(CameraRig);

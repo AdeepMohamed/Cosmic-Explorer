@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import type { PlanetData } from "@/data/planets";
 import AboutPanel from "./panels/AboutPanel";
 import SkillsPanel from "./panels/SkillsPanel";
@@ -15,7 +15,7 @@ interface ImmersiveOverlayProps {
   onClose: () => void;
 }
 
-const PANEL_MAP: Record<string, React.ComponentType<any>> = {
+const PANEL_MAP: Record<string, React.ComponentType<{ planet: PlanetData }>> = {
   about:        AboutPanel,
   skills:       SkillsPanel,
   projects:     ProjectsPanel,
@@ -60,8 +60,7 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
         style={{
           position: "absolute",
           inset: 0,
-          background: `radial-gradient(ellipse at 50% 50%, ${planet.glowColor}18 0%, rgba(0,0,5,0.88) 70%)`,
-          backdropFilter: "blur(12px)",
+          background: `radial-gradient(ellipse at 50% 50%, ${planet.glowColor}26 0%, rgba(1,3,14,0.88) 45%, rgba(0,0,6,0.95) 85%)`,
         }}
       />
 
@@ -79,30 +78,21 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
       >
         {/* Corner brackets */}
         {[
-          { top: 20, left: 20, borderTop: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
-          { top: 20, right: 20, borderTop: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
-          { bottom: 20, left: 20, borderBottom: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
-          { bottom: 20, right: 20, borderBottom: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
+          { top: 20, left: 20, transformOrigin: "top left", borderTop: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
+          { top: 20, right: 20, transformOrigin: "top right", borderTop: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
+          { bottom: 20, left: 20, transformOrigin: "bottom left", borderBottom: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
+          { bottom: 20, right: 20, transformOrigin: "bottom right", borderBottom: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
         ].map((style, i) => (
           <motion.div
             key={i}
-            initial={{ width: 0, height: 0, opacity: 0 }}
-            animate={{ width: 48, height: 48, opacity: 0.8 }}
-            transition={{ delay: 0.1 + i * 0.05, duration: 0.4 }}
-            style={{ position: "absolute", ...style }}
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 0.8 }}
+            transition={{ delay: 0.1 + i * 0.05, duration: 0.35 }}
+            style={{ position: "absolute", width: 48, height: 48, ...style }}
           />
         ))}
 
-        {/* Scan line — CSS-only animation, zero React re-renders */}
-        <div className="scan-line-animated" style={{
-          position: "absolute",
-          left: 0, right: 0,
-          height: 1,
-          background: `linear-gradient(90deg, transparent, ${planet.glowColor}40, transparent)`,
-          pointerEvents: "none",
-        }} />
-
-        {/* Top scan bar */}
+        {/* Top & bottom accent bars */}
         <motion.div
           initial={{ scaleX: 0 }}
           animate={{ scaleX: 1 }}
@@ -152,17 +142,15 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
           position: "absolute",
           inset: -2,
           borderRadius: 22,
-          background: `linear-gradient(135deg, ${planet.glowColor}60, transparent 50%, ${planet.glowColor}30)`,
+          background: `linear-gradient(135deg, ${planet.glowColor}50, transparent 50%, ${planet.glowColor}28)`,
           zIndex: -1,
-          filter: "blur(3px)",
         }} />
 
         <div style={{
-          background: "rgba(2, 6, 22, 0.92)",
-          backdropFilter: "blur(10px)",
+          background: "rgba(3, 8, 26, 0.96)",
           borderRadius: 20,
-          border: `1px solid ${planet.glowColor}35`,
-          boxShadow: `0 0 80px ${planet.glowColor}20, 0 0 200px ${planet.glowColor}08, inset 0 1px 0 rgba(255,255,255,0.06)`,
+          border: `1px solid ${planet.glowColor}45`,
+          boxShadow: "0 16px 40px rgba(0, 0, 0, 0.65)",
           overflow: "hidden",
           display: "flex",
           flexDirection: "column",
@@ -183,16 +171,14 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
           >
             <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
               {/* Planet icon */}
-              <motion.div
-                animate={{ rotate: 360 }}
-                transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+              <div
                 style={{
                   width: 52,
                   height: 52,
                   borderRadius: "50%",
                   background: `radial-gradient(circle at 35% 35%, ${planet.color}ff, ${planet.emissive})`,
                   border: `2px solid ${planet.glowColor}60`,
-                  boxShadow: `0 0 24px ${planet.glowColor}50`,
+                  boxShadow: `0 0 18px ${planet.glowColor}40`,
                   display: "flex",
                   alignItems: "center",
                   justifyContent: "center",
@@ -201,7 +187,7 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
                 }}
               >
                 {planet.icon}
-              </motion.div>
+              </div>
 
               <div>
                 <div style={{ fontFamily: "Orbitron, monospace", fontSize: 9, letterSpacing: "0.35em", color: `${planet.glowColor}cc`, marginBottom: 4, textTransform: "uppercase" }}>
@@ -269,6 +255,10 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
               padding: "24px 28px 28px",
               scrollbarWidth: "thin",
               scrollbarColor: `${planet.glowColor}40 transparent`,
+              transform: "translateZ(0)",
+              willChange: "scroll-position",
+              contain: "layout paint",
+              overscrollBehavior: "contain",
             }}
           >
             {Panel && <Panel planet={planet} />}

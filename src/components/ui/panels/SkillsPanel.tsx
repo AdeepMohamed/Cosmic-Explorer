@@ -124,12 +124,13 @@ export default function SkillsPanel({ planet }: { planet: PlanetData }) {
                 <div className="skill-bar">
                   <motion.div
                     className="skill-bar-fill"
-                    initial={{ width: 0 }}
-                    animate={{ width: `${skill.level}%` }}
-                    transition={{ delay: 0.3 + ci * 0.1 + si * 0.05, duration: 1.2, ease: "easeOut" }}
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ delay: 0.3 + ci * 0.1 + si * 0.05, duration: 1.0, ease: "easeOut" }}
                     style={{
+                      width: `${skill.level}%`,
+                      transformOrigin: "left",
                       background: `linear-gradient(90deg, #7c3aed, #a855f7, #ec4899)`,
-                      boxShadow: "0 0 6px #a855f7",
                     }}
                   />
                 </div>
