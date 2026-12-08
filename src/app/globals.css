@@ -31,7 +31,7 @@ body {
   font-family: 'Space Grotesk', 'Inter', sans-serif;
   overflow: hidden;
   width: 100vw;
-  height: 100vh;
+  height: 100dvh;
   cursor: auto;
 }
 
@@ -391,6 +391,19 @@ body {
     max-height: 90vh;
   }
 
+  /* Top HUD & Audio toggle mobile spacing */
+  .top-hud {
+    padding: 14px 16px !important;
+  }
+
+  .audio-toggle-btn {
+    top: 14px !important;
+    right: 14px !important;
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 16px !important;
+  }
+
   /* HUD elements responsiveness */
   .hud-coordinates {
     display: none !important;
@@ -404,7 +417,7 @@ body {
   .left-nav-dock {
     left: 12px !important;
     right: 12px !important;
-    bottom: 20px !important;
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
     top: auto !important;
     transform: none !important;
     flex-direction: row !important;
@@ -413,6 +426,7 @@ body {
     padding: 6px 6px !important;
     gap: 8px !important;
     max-width: calc(100vw - 24px) !important;
+    scroll-snap-type: x proximity;
     scrollbar-width: none; /* Hide scrollbar for Firefox */
   }
   
@@ -421,10 +435,11 @@ body {
   }
   
   .left-nav-button {
-    padding: 6px 12px !important;
-    border-radius: 8px !important;
+    padding: 7px 12px !important;
+    border-radius: 10px !important;
     flex-shrink: 0 !important;
     align-items: center !important;
+    scroll-snap-align: start;
   }
   
   .left-nav-sublabel {
@@ -445,18 +460,39 @@ body {
     display: none !important;
   }
   
-  /* Immersive overlay responsiveness */
+  /* Immersive overlay responsiveness — keep close button top-right & fit dynamic viewport height */
   .overlay-panel-container {
     width: 95vw !important;
-    max-height: 90vh !important;
+    max-height: calc(100dvh - 24px) !important;
     margin: auto !important;
+  }
+
+  .overlay-panel-container > div:last-child {
+    max-height: calc(100dvh - 24px) !important;
   }
   
   .overlay-header {
-    flex-direction: column !important;
-    align-items: flex-start !important;
-    gap: 12px !important;
-    padding: 16px 20px 12px !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 10px !important;
+    padding: 14px 16px 12px !important;
+  }
+
+  .overlay-planet-icon {
+    width: 40px !important;
+    height: 40px !important;
+    font-size: 20px !important;
+  }
+
+  .overlay-subtitle {
+    font-size: 8px !important;
+    letter-spacing: 0.14em !important;
+  }
+
+  .overlay-corner-bracket {
+    width: 26px !important;
+    height: 26px !important;
   }
   
   .overlay-header-hud {
@@ -464,13 +500,72 @@ body {
   }
   
   .overlay-content {
-    padding: 16px 20px 20px !important;
+    padding: 16px 16px 22px !important;
+  }
+
+  .overlay-footer {
+    padding: 9px 16px !important;
+  }
+
+  /* Planet panel grids on mobile */
+  .mobile-2col-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  .skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  .about-hero {
+    flex-direction: column !important;
+    align-items: center !important;
+    text-align: center !important;
+    gap: 14px !important;
+  }
+
+  .about-avatar {
+    width: 84px !important;
+    height: 84px !important;
+    font-size: 42px !important;
+  }
+
+  .exp-org-icon {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 18px !important;
   }
   
   /* Contact Form grid layout - vertical stack on mobile */
   .contact-form-grid {
     grid-template-columns: 1fr !important;
     gap: 12px !important;
+  }
+
+  /* Welcome banner & loading screen mobile padding */
+  .welcome-card {
+    padding: 28px 20px 24px !important;
+  }
+
+  .welcome-ring {
+    width: 86px !important;
+    height: 86px !important;
+    margin-bottom: 18px !important;
+  }
+
+  .loading-corner-hud {
+    inset: 12px !important;
+  }
+
+  .loading-corner-text-left {
+    left: 34px !important;
+    font-size: 7.5px !important;
+  }
+
+  .loading-corner-text-right {
+    right: 34px !important;
+    font-size: 7.5px !important;
   }
   
   /* Floating rocket catches tooltip text size */
@@ -482,12 +577,22 @@ body {
   /* Resume modal on mobile */
   .resume-modal-container {
     width: 94vw !important;
-    padding: 20px !important;
+    padding: 22px 18px !important;
   }
 
-  /* Warp drive indicator — raise above nav dock on mobile */
-  .warp-indicator {
-    bottom: 90px !important;
+  /* Warp drive & locked-on indicators — raise cleanly above mobile nav dock */
+  .warp-indicator,
+  .active-planet-indicator {
+    bottom: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
+    font-size: 9.5px !important;
+    letter-spacing: 0.2em !important;
+    white-space: nowrap !important;
+  }
+}
+
+@media (max-width: 340px) {
+  .skills-grid {
+    grid-template-columns: 1fr !important;
   }
 }
 

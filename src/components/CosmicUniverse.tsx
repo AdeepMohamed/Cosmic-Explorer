@@ -93,17 +93,25 @@ export default function CosmicUniverse() {
     });
   }, [initialTier]);
 
+  // Initial portrait-friendly camera distance on mobile phones
+  const initialCamPos = useMemo<[number, number, number]>(() => {
+    if (typeof window !== "undefined" && window.innerWidth < window.innerHeight) {
+      return [0, 40, 122];
+    }
+    return [0, 28, 85];
+  }, []);
+
   // Pause WebGL render loop while a full-screen modal covers the scene or tab is backgrounded
   const isModalOpen = (showContent && Boolean(activePlanet)) || showResumeModal;
 
   return (
-    <div style={{ width: "100vw", height: "100vh", position: "relative", background: "#000008" }}>
+    <div style={{ width: "100vw", height: "100dvh", position: "relative", background: "#000008" }}>
       {/* ── 3D Canvas ─────────────────────────────────────────────────────── */}
       <Canvas
         id="cosmic-canvas"
         dpr={liveSettings.dpr}
         frameloop={isModalOpen || isTabHidden ? "never" : "always"}
-        camera={{ position: [0, 28, 85], fov: 55, near: 0.1, far: 6000 }}
+        camera={{ position: initialCamPos, fov: 55, near: 0.1, far: 6000 }}
         gl={{
           antialias: initialTier !== "low",
           alpha: false,
@@ -196,7 +204,7 @@ export default function CosmicUniverse() {
             enablePan={false}
             enableZoom={!isFlying}
             minDistance={18}
-            maxDistance={200}
+            maxDistance={260}
             minPolarAngle={Math.PI / 9}
             maxPolarAngle={Math.PI / 2.2}
             autoRotate={!activePlanet && !isFlying}

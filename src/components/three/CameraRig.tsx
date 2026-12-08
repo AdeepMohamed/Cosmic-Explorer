@@ -14,8 +14,9 @@ interface CameraRigProps {
   setIsFlying: (v: boolean) => void;
 }
 
-const HOME_POS    = new THREE.Vector3(0, 28, 85);
-const HOME_TARGET = new THREE.Vector3(0, 0, 0);
+const HOME_POS_DESKTOP  = new THREE.Vector3(0, 28, 85);
+const HOME_POS_PORTRAIT = new THREE.Vector3(0, 40, 122);
+const HOME_TARGET       = new THREE.Vector3(0, 0, 0);
 
 function CameraRig({
   activePlanet,
@@ -24,10 +25,11 @@ function CameraRig({
   onDeparted,
   setIsFlying,
 }: CameraRigProps) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const lookTarget  = useRef(new THREE.Vector3(0, 0, 0));
   const isAnimating = useRef(false);
   const prevPlanet  = useRef<string | null>(null);
+  const isPortrait  = size.width < size.height;
 
   const callbacksRef = useRef({ onArrived, onDeparted, setIsFlying });
   useEffect(() => {
@@ -40,7 +42,7 @@ function CameraRig({
       const planetPos = planetPositions.current.get(activePlanet.id);
       if (!planetPos) return;
 
-      const dist  = activePlanet.size * 3.8;
+      const dist  = activePlanet.size * (isPortrait ? 4.8 : 3.8);
       const angle = Math.atan2(planetPos.z, planetPos.x);
       const targetCamPos = new THREE.Vector3(
         planetPos.x + Math.cos(angle + 0.4) * dist,
@@ -83,10 +85,11 @@ function CameraRig({
       gsap.killTweensOf(camera.position);
       gsap.killTweensOf(lookTarget.current);
 
+      const homePos = isPortrait ? HOME_POS_PORTRAIT : HOME_POS_DESKTOP;
       gsap.to(camera.position, {
-        x: HOME_POS.x,
-        y: HOME_POS.y,
-        z: HOME_POS.z,
+        x: homePos.x,
+        y: homePos.y,
+        z: homePos.z,
         duration: 1.4,
         ease: "power2.inOut",
         onComplete: () => {
@@ -103,7 +106,7 @@ function CameraRig({
         ease: "power2.inOut",
       });
     }
-  }, [activePlanet, camera, planetPositions]);
+  }, [activePlanet, camera, planetPositions, isPortrait]);
 
   useFrame(() => {
     if (isAnimating.current) {

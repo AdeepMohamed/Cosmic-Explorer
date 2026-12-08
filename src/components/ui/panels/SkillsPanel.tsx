@@ -86,11 +86,14 @@ export default function SkillsPanel({ planet }: { planet: PlanetData }) {
             </h3>
           </div>
 
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-            gap: 10,
-          }}>
+          <div
+            className="skills-grid"
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+              gap: 10,
+            }}
+          >
             {skills.map((skill, si) => (
               <motion.div
                 key={skill.name}

@@ -69,7 +69,8 @@ export default function AchievementsPanel({ planet }: { planet: PlanetData }) {
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
-        style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 28 }}
+        className="mobile-2col-grid"
+        style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 24 }}
       >
         {STATS.map((s, i) => (
           <motion.div

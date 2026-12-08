@@ -14,16 +14,19 @@ export default memo(function CosmicUI({ planets, activePlanet, onSelectPlanet }:
   return (
     <>
       {/* Top HUD */}
-      <div style={{
-        position: "absolute",
-        top: 0, left: 0, right: 0,
-        padding: "20px 30px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        pointerEvents: "none",
-        zIndex: 20,
-      }}>
+      <div
+        className="top-hud"
+        style={{
+          position: "absolute",
+          top: 0, left: 0, right: 0,
+          padding: "20px 30px",
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          pointerEvents: "none",
+          zIndex: 20,
+        }}
+      >
         {/* Logo */}
         <motion.div
           initial={{ opacity: 0, x: -30 }}
@@ -204,6 +207,7 @@ export default memo(function CosmicUI({ planets, activePlanet, onSelectPlanet }:
       <AnimatePresence>
         {activePlanet && (
           <motion.div
+            className="active-planet-indicator"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
@@ -219,6 +223,7 @@ export default memo(function CosmicUI({ planets, activePlanet, onSelectPlanet }:
               textShadow: `0 0 15px ${activePlanet.glowColor}`,
               pointerEvents: "none",
               zIndex: 20,
+              whiteSpace: "nowrap",
             }}
           >
             ◈ LOCKED ON: {activePlanet.name.toUpperCase()} ◈

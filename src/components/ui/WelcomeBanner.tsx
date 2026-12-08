@@ -26,28 +26,34 @@ export default function WelcomeBanner({ onDismiss }: WelcomeBannerProps) {
         padding: "20px 16px env(safe-area-inset-bottom, 20px)",
       }}
     >
-      <div style={{
-        position: "relative",
-        textAlign: "center",
-        maxWidth: 620,
-        width: "100%",
-        flexShrink: 0,
-        padding: "40px 32px 36px",
-        borderRadius: 24,
-        background: "radial-gradient(ellipse at 50% 40%, rgba(4, 10, 32, 0.84) 0%, rgba(2, 5, 18, 0.78) 100%)",
-        border: "1px solid rgba(6, 182, 212, 0.25)",
-        boxShadow: "0 0 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(6, 182, 212, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
-      }}>
+      <div
+        className="welcome-card"
+        style={{
+          position: "relative",
+          textAlign: "center",
+          maxWidth: 620,
+          width: "100%",
+          flexShrink: 0,
+          padding: "40px 32px 36px",
+          borderRadius: 24,
+          background: "radial-gradient(ellipse at 50% 40%, rgba(4, 10, 32, 0.84) 0%, rgba(2, 5, 18, 0.78) 100%)",
+          border: "1px solid rgba(6, 182, 212, 0.25)",
+          boxShadow: "0 0 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(6, 182, 212, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.08)",
+        }}
+      >
       {/* Outer ring decoration */}
-      <div style={{
-        width: 108,
-        height: 108,
-        borderRadius: "50%",
-        border: "2px solid rgba(6,182,212,0.45)",
-        margin: "0 auto 24px",
-        position: "relative",
-        animation: "spin-slow 10s linear infinite",
-      }}>
+      <div
+        className="welcome-ring"
+        style={{
+          width: 108,
+          height: 108,
+          borderRadius: "50%",
+          border: "2px solid rgba(6,182,212,0.45)",
+          margin: "0 auto 24px",
+          position: "relative",
+          animation: "spin-slow 10s linear infinite",
+        }}
+      >
         <div style={{
           position: "absolute",
           inset: 10,

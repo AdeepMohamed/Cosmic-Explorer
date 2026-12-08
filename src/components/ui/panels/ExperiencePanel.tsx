@@ -71,22 +71,25 @@ export default function ExperiencePanel({ planet }: { planet: PlanetData }) {
               className="glass-card"
               style={{ padding: "18px 20px", borderLeft: `3px solid ${exp.color}50` }}
             >
-              <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
-                <div style={{
-                  width: 44,
-                  height: 44,
-                  borderRadius: 10,
-                  background: `${exp.color}15`,
-                  border: `1px solid ${exp.color}30`,
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  fontSize: 22,
-                  flexShrink: 0,
-                }}>
+              <div style={{ display: "flex", gap: 12, alignItems: "flex-start" }}>
+                <div
+                  className="exp-org-icon"
+                  style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 10,
+                    background: `${exp.color}15`,
+                    border: `1px solid ${exp.color}30`,
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    fontSize: 20,
+                    flexShrink: 0,
+                  }}
+                >
                   {exp.icon}
                 </div>
-                <div style={{ flex: 1 }}>
+                <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 6, marginBottom: 2 }}>
                     <h4 style={{ fontFamily: "Orbitron, monospace", fontSize: 12, color: "#fff", fontWeight: 700 }}>
                       {exp.role}

@@ -13,6 +13,7 @@ export default memo(function AudioController() {
 
   return (
     <motion.button
+      className="audio-toggle-btn"
       initial={{ opacity: 0, scale: 0 }}
       animate={{ opacity: 1, scale: 1 }}
       transition={{ delay: 2, duration: 0.5 }}

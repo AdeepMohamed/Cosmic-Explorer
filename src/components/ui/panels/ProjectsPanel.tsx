@@ -229,10 +229,10 @@ export default function ProjectsPanel({ planet }: { planet: PlanetData }) {
 
             {/* Project detail */}
             <div className="glass-card" style={{ padding: "22px 24px", borderColor: `${selected.color}30`, marginBottom: 16 }}>
-              <div style={{ display: "flex", gap: 16, alignItems: "center", marginBottom: 16 }}>
-                <span style={{ fontSize: 40 }}>{selected.icon}</span>
-                <div>
-                  <h3 style={{ fontFamily: "Orbitron, monospace", fontSize: 18, color: "#fff", marginBottom: 4 }}>
+              <div className="project-detail-header" style={{ display: "flex", gap: 14, alignItems: "center", marginBottom: 16 }}>
+                <span style={{ fontSize: 38, flexShrink: 0 }}>{selected.icon}</span>
+                <div style={{ minWidth: 0 }}>
+                  <h3 style={{ fontFamily: "Orbitron, monospace", fontSize: "clamp(15px, 3.2vw, 18px)", color: "#fff", marginBottom: 4 }}>
                     {selected.name}
                   </h3>
                   <p style={{ fontFamily: "Rajdhani, sans-serif", fontSize: 13, color: selected.color, letterSpacing: "0.1em" }}>
@@ -295,14 +295,16 @@ export default function ProjectsPanel({ planet }: { planet: PlanetData }) {
               </div>
 
               {/* Action buttons */}
-              <div style={{ display: "flex", gap: 10 }}>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                 <a
                   href={selected.github}
                   target="_blank"
                   rel="noreferrer"
                   data-hover
                   style={{
-                    padding: "10px 20px",
+                    flex: "1 1 130px",
+                    textAlign: "center",
+                    padding: "10px 18px",
                     background: `${selected.color}18`,
                     border: `1px solid ${selected.color}40`,
                     borderRadius: 8,
@@ -312,7 +314,7 @@ export default function ProjectsPanel({ planet }: { planet: PlanetData }) {
                     cursor: "pointer",
                     textDecoration: "none",
                     letterSpacing: "0.15em",
-                    transition: "all 0.3s ease",
+                    transition: "border-color 0.2s ease",
                   }}
                 >
                   ⭐ GITHUB
@@ -324,7 +326,9 @@ export default function ProjectsPanel({ planet }: { planet: PlanetData }) {
                     rel="noreferrer"
                     data-hover
                     style={{
-                      padding: "10px 20px",
+                      flex: "1 1 130px",
+                      textAlign: "center",
+                      padding: "10px 18px",
                       background: `linear-gradient(135deg, ${selected.color}33, transparent)`,
                       border: `1px solid ${selected.color}`,
                       borderRadius: 8,
@@ -334,7 +338,7 @@ export default function ProjectsPanel({ planet }: { planet: PlanetData }) {
                       cursor: "pointer",
                       textDecoration: "none",
                       letterSpacing: "0.15em",
-                      transition: "all 0.3s ease",
+                      transition: "border-color 0.2s ease",
                       boxShadow: `0 0 15px ${selected.color}25`,
                     }}
                   >

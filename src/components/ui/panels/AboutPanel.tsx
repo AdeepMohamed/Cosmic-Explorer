@@ -14,21 +14,24 @@ export default function AboutPanel({ planet }: { planet: PlanetData }) {
   return (
     <div>
       {/* Hero section */}
-      <motion.div {...fadeUp(0)} style={{ display: "flex", gap: 24, marginBottom: 28, flexWrap: "wrap" }}>
+      <motion.div {...fadeUp(0)} className="about-hero" style={{ display: "flex", gap: 24, marginBottom: 24, flexWrap: "wrap", alignItems: "center" }}>
         {/* Avatar */}
-        <div style={{
-          width: 110,
-          height: 110,
-          borderRadius: "50%",
-          background: `radial-gradient(circle at 35% 30%, #1a6b3c, #0a3d22)`,
-          border: "3px solid #22c55e50",
-          boxShadow: "0 0 30px #22c55e30",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 56,
-          flexShrink: 0,
-        }}>
+        <div
+          className="about-avatar"
+          style={{
+            width: 108,
+            height: 108,
+            borderRadius: "50%",
+            background: `radial-gradient(circle at 35% 30%, #1a6b3c, #0a3d22)`,
+            border: "3px solid #22c55e50",
+            boxShadow: "0 0 24px #22c55e30",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            fontSize: 54,
+            flexShrink: 0,
+          }}
+        >
           👨‍💻
         </div>
 
@@ -64,11 +67,11 @@ export default function AboutPanel({ planet }: { planet: PlanetData }) {
       </motion.div>
 
       {/* Stats */}
-      <motion.div {...fadeUp(0.15)} style={{
+      <motion.div {...fadeUp(0.15)} className="mobile-2col-grid" style={{
         display: "grid",
-        gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))",
-        gap: 12,
-        marginBottom: 28,
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gap: 10,
+        marginBottom: 24,
       }}>
         {[
           { label: "Projects", value: "5", icon: "🚀" },
@@ -133,11 +136,14 @@ export default function AboutPanel({ planet }: { planet: PlanetData }) {
       {/* Interests */}
       <motion.div {...fadeUp(0.35)}>
         <SectionTitle title="Interests & Passions" color="#22c55e" />
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))",
-          gap: 12,
-        }}>
+        <div
+          className="mobile-2col-grid"
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(4, 1fr)",
+            gap: 10,
+          }}
+        >
           {[
             { name: "Drawing", icon: "🎨", desc: "Creative art & sketches" },
             { name: "Coding", icon: "💻", desc: "Building algorithms" },

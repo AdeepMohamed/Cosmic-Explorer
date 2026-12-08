@@ -96,11 +96,11 @@ export default function ContactPanel({ planet }: { planet: PlanetData }) {
             }}>
               {link.icon}
             </div>
-            <div>
+            <div style={{ minWidth: 0, flex: 1 }}>
               <div style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: link.color, letterSpacing: "0.15em", marginBottom: 2 }}>
                 {link.label}
               </div>
-              <div style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 10, color: "rgba(255,255,255,0.5)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", maxWidth: 130 }}>
+              <div style={{ fontFamily: "Space Grotesk, sans-serif", fontSize: 11, color: "rgba(255,255,255,0.62)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                 {link.value}
               </div>
             </div>
@@ -160,12 +160,14 @@ export default function ContactPanel({ planet }: { planet: PlanetData }) {
                 )}
               </AnimatePresence>
 
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+              <div className="contact-form-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
                 <div>
-                  <label style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
+                  <label htmlFor="contact-name" style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
                     NAME
                   </label>
                   <input
+                    id="contact-name"
+                    name="name"
                     type="text"
                     value={form.name}
                     onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -176,10 +178,12 @@ export default function ContactPanel({ planet }: { planet: PlanetData }) {
                   />
                 </div>
                 <div>
-                  <label style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
+                  <label htmlFor="contact-email" style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
                     EMAIL
                   </label>
                   <input
+                    id="contact-email"
+                    name="email"
                     type="email"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
@@ -191,10 +195,12 @@ export default function ContactPanel({ planet }: { planet: PlanetData }) {
                 </div>
               </div>
               <div style={{ marginBottom: 12 }}>
-                <label style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
+                <label htmlFor="contact-subject" style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
                   SUBJECT
                 </label>
                 <input
+                  id="contact-subject"
+                  name="subject"
                   type="text"
                   value={form.subject}
                   onChange={(e) => setForm({ ...form, subject: e.target.value })}
@@ -205,10 +211,12 @@ export default function ContactPanel({ planet }: { planet: PlanetData }) {
                 />
               </div>
               <div style={{ marginBottom: 18 }}>
-                <label style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
+                <label htmlFor="contact-message" style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: "#ec4899", letterSpacing: "0.2em", display: "block", marginBottom: 6 }}>
                   MESSAGE
                 </label>
                 <textarea
+                  id="contact-message"
+                  name="message"
                   value={form.message}
                   onChange={(e) => setForm({ ...form, message: e.target.value })}
                   required

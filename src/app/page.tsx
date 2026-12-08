@@ -21,7 +21,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main style={{ width: "100vw", height: "100vh", overflow: "hidden", background: "#000008" }}>
+    <main style={{ width: "100vw", height: "100dvh", overflow: "hidden", background: "#000008" }}>
 
       {/* 3D canvas always mounted so WebGL context never resets */}
       <div style={{

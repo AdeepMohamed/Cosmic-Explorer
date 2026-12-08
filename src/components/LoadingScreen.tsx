@@ -185,6 +185,7 @@ export default function LoadingScreen() {
 
       {/* HUD Corner Brackets + Telemetry */}
       <div
+        className="loading-corner-hud"
         aria-hidden="true"
         style={{
           position: "absolute",
@@ -198,18 +199,24 @@ export default function LoadingScreen() {
         <div style={{ position: "absolute", bottom: 0, left: 0, width: 32, height: 32, borderBottom: "2px solid rgba(168,85,247,0.55)", borderLeft: "2px solid rgba(168,85,247,0.55)" }} />
         <div style={{ position: "absolute", bottom: 0, right: 0, width: 32, height: 32, borderBottom: "2px solid rgba(168,85,247,0.55)", borderRight: "2px solid rgba(168,85,247,0.55)" }} />
 
-        <div style={{
-          position: "absolute", top: 10, left: 42,
-          fontFamily: "Orbitron, monospace", fontSize: 9, letterSpacing: "0.22em",
-          color: "rgba(6,182,212,0.55)",
-        }}>
+        <div
+          className="loading-corner-text-left"
+          style={{
+            position: "absolute", top: 10, left: 42,
+            fontFamily: "Orbitron, monospace", fontSize: 9, letterSpacing: "0.22em",
+            color: "rgba(6,182,212,0.55)",
+          }}
+        >
           SYS // BOOT_SEQ_v4.0
         </div>
-        <div style={{
-          position: "absolute", top: 10, right: 42,
-          fontFamily: "Orbitron, monospace", fontSize: 9, letterSpacing: "0.22em",
-          color: "rgba(168,85,247,0.65)",
-        }}>
+        <div
+          className="loading-corner-text-right"
+          style={{
+            position: "absolute", top: 10, right: 42,
+            fontFamily: "Orbitron, monospace", fontSize: 9, letterSpacing: "0.22em",
+            color: "rgba(168,85,247,0.65)",
+          }}
+        >
           SECTOR // ADEEP-7
         </div>
       </div>

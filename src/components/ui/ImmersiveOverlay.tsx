@@ -78,17 +78,18 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
       >
         {/* Corner brackets */}
         {[
-          { top: 20, left: 20, transformOrigin: "top left", borderTop: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
-          { top: 20, right: 20, transformOrigin: "top right", borderTop: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
-          { bottom: 20, left: 20, transformOrigin: "bottom left", borderBottom: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
-          { bottom: 20, right: 20, transformOrigin: "bottom right", borderBottom: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
+          { top: 16, left: 16, transformOrigin: "top left", borderTop: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
+          { top: 16, right: 16, transformOrigin: "top right", borderTop: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
+          { bottom: 16, left: 16, transformOrigin: "bottom left", borderBottom: `2px solid ${planet.glowColor}`, borderLeft: `2px solid ${planet.glowColor}` },
+          { bottom: 16, right: 16, transformOrigin: "bottom right", borderBottom: `2px solid ${planet.glowColor}`, borderRight: `2px solid ${planet.glowColor}` },
         ].map((style, i) => (
           <motion.div
             key={i}
+            className="overlay-corner-bracket"
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 0.8 }}
             transition={{ delay: 0.1 + i * 0.05, duration: 0.35 }}
-            style={{ position: "absolute", width: 48, height: 48, ...style }}
+            style={{ position: "absolute", width: 42, height: 42, ...style }}
           />
         ))}
 
@@ -167,11 +168,13 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
               display: "flex",
               alignItems: "center",
               justifyContent: "space-between",
+              gap: 12,
             }}
           >
-            <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 14, minWidth: 0, flex: 1 }}>
               {/* Planet icon */}
               <div
+                className="overlay-planet-icon"
                 style={{
                   width: 52,
                   height: 52,
@@ -189,9 +192,23 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
                 {planet.icon}
               </div>
 
-              <div>
-                <div style={{ fontFamily: "Orbitron, monospace", fontSize: 9, letterSpacing: "0.35em", color: `${planet.glowColor}cc`, marginBottom: 4, textTransform: "uppercase" }}>
-                  ◈ {planet.name} — ATMOSPHERIC SCAN COMPLETE
+              <div style={{ minWidth: 0 }}>
+                <div
+                  className="overlay-subtitle"
+                  style={{
+                    fontFamily: "Orbitron, monospace",
+                    fontSize: 9,
+                    letterSpacing: "0.28em",
+                    color: `${planet.glowColor}cc`,
+                    marginBottom: 4,
+                    textTransform: "uppercase",
+                    overflow: "hidden",
+                    textOverflow: "ellipsis",
+                    whiteSpace: "nowrap",
+                  }}
+                >
+                  ◈ {planet.name}
+                  <span className="desktop-hint"> — ATMOSPHERIC SCAN COMPLETE</span>
                 </div>
                 <h2 style={{
                   fontFamily: "Orbitron, monospace",
@@ -265,18 +282,24 @@ export default function ImmersiveOverlay({ planet, onClose }: ImmersiveOverlayPr
           </div>
 
           {/* Bottom status bar */}
-          <div style={{
-            padding: "10px 28px",
-            borderTop: `1px solid ${planet.glowColor}15`,
-            display: "flex",
-            justifyContent: "space-between",
-            flexShrink: 0,
-          }}>
-            <span style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: `${planet.glowColor}50`, letterSpacing: "0.2em" }}>
-              COSMIC EXPLORER v2.0 — ADEEP UNIVERSE
+          <div
+            className="overlay-footer"
+            style={{
+              padding: "10px 28px",
+              borderTop: `1px solid ${planet.glowColor}15`,
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 10,
+              flexShrink: 0,
+            }}
+          >
+            <span style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: `${planet.glowColor}50`, letterSpacing: "0.18em", whiteSpace: "nowrap" }}>
+              COSMIC EXPLORER<span className="desktop-hint"> — ADEEP UNIVERSE</span>
             </span>
-            <span style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: `${planet.glowColor}50`, letterSpacing: "0.2em" }}>
-              ESC TO DEPART
+            <span style={{ fontFamily: "Orbitron, monospace", fontSize: 9, color: `${planet.glowColor}60`, letterSpacing: "0.18em", flexShrink: 0 }}>
+              <span className="desktop-hint">ESC TO DEPART</span>
+              <span className="mobile-hint">TAP ✕ TO DEPART</span>
             </span>
           </div>
         </div>
