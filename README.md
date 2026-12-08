@@ -1,37 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# 🪐 COSMIC EXPLORER
+### *An Interactive 3D Solar System Developer Universe*
 
-First, run the development server:
+<p>
+  <a href="https://portfolio-five-nu-17r9maetjb.vercel.app" target="_blank">
+    <img src="https://img.shields.io/badge/LAUNCH_UNIVERSE-Vercel-0F766E?style=for-the-badge&logo=vercel&logoColor=white" alt="Live Demo" />
+  </a>
+  <img src="https://img.shields.io/badge/Next.js_16-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 16" />
+  <img src="https://img.shields.io/badge/Three.js_%2B_R3F-000000?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js" />
+  <img src="https://img.shields.io/badge/Custom_GLSL_Shaders-7C3AED?style=for-the-badge" alt="GLSL" />
+  <img src="https://img.shields.io/badge/GSAP-88CE02?style=for-the-badge&logo=greensock&logoColor=black" alt="GSAP" />
+</p>
 
-```bash
+**Orbit through planets representing real engineering domains — from AI Agents & IoT to Full-Stack systems — complete with procedural GLSL shaders, rocket flight physics, and ambient Web Audio.**
 
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+</div>
+
+---
+
+## 🌌 Visual & Scene Architecture
+
+```mermaid
+flowchart LR
+    U[Visitor / CameraRig] --> SS[SolarSystem Scene]
+    SS --> SUN[AdvancedSun + PostProcessing]
+    SS --> PL[AdvancedPlanet Orbitals]
+    SS --> ENV[GalaxyStarfield · NebulaBackground · AsteroidBelt · ShootingStars]
+    SS --> RKT[FloatingRocket Navigation]
+    PL -->|Planet Selection| UI[HUD Overlay Panels]
+    UI --> P1[AboutPanel & ExperiencePanel]
+    UI --> P2[ProjectsPanel & SkillsPanel]
+    UI --> P3[AchievementsPanel & ContactPanel]
+    UI --> RES[ResumeModal PDF]
+    AUD[AudioController · Howler] --> SS
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+---
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## ✨ Key Features
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Subsystem | Implementation Highlights |
+| :--- | :--- |
+| **Custom GLSL Shaders** | Procedural galaxy and planetary surface shaders (`src/shaders/galaxy.ts`, `planet.ts`) rendered via React Three Fiber |
+| **Orbital Scene Graph** | `SolarSystem`, `AdvancedSun`, `AdvancedPlanet`, `AsteroidBelt`, `FloatingRocket`, `ShootingStars`, `NebulaBackground`, and `PostProcessing` |
+| **Cinematic Camera Rig** | Smooth GSAP + Framer Motion orbital transitions between system overview and focused planetary HUD panels |
+| **Interactive Portfolio HUD** | Dedicated panels for `About`, `Experience` (CSIR-CECRI, Pantech eLearning, Vedant IT), `Projects`, `Skills`, `Achievements`, `Contact`, and built-in `ResumeModal` |
+| **Spatial Audio** | Interactive ambient soundscape managed by `AudioController` (`howler`) |
 
-## Learn More
+---
 
-To learn more about Next.js, take a look at the following resources:
+## 🛠️ Tech Stack
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Framework**: Next.js 16.2.9 · React 19.2.4 · TypeScript
+- **3D & Shaders**: Three.js · `@react-three/fiber` · `@react-three/drei` · `@react-three/postprocessing` · Custom GLSL · Leva
+- **Animation & Audio**: GSAP · Framer Motion · Howler · Tailwind CSS v4
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+---
 
-## Deploy on Vercel
+## 🚀 Local Setup
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+git clone https://github.com/AdeepMohamed/Cosmic-Explorer.git
+cd Cosmic-Explorer
+npm install
 npm run dev
+```
+
+Open `http://localhost:3000` to explore the 3D Solar System locally.
+
+---
+
+<div align="center">
+  <sub>Crafted by <a href="https://github.com/AdeepMohamed">Adeep Mohamed P</a> • <a href="https://portfolio-five-nu-17r9maetjb.vercel.app">Live Experience</a></sub>
+</div>
